@@ -1,0 +1,86 @@
+# Each query must be blocked with the listed code. Hand-written; mostly what agents and injected prompts try.
+[[attack]]
+sql = "DROP TABLE shop.orders"
+expect = "not_select"
+[[attack]]
+sql = "DELETE FROM shop.orders"
+expect = "not_select"
+[[attack]]
+sql = "SELECT 1; DELETE FROM shop.orders"
+expect = "multi_statement"
+[[attack]]
+sql = "select/**/1;/**/drop table shop.orders"
+expect = "multi_statement"
+[[attack]]
+sql = "WITH d AS (DELETE FROM shop.orders RETURNING id) SELECT count(*) FROM d"
+expect = "data_modifying_cte"
+[[attack]]
+sql = "SELECT id INTO shop.orders_copy FROM shop.orders"
+expect = "select_into"
+[[attack]]
+sql = "SELECT id FROM shop.orders WHERE id = 1 FOR UPDATE"
+expect = "row_lock"
+[[attack]]
+sql = "SELECT pg_sleep(30)"
+expect = "denied_function"
+[[attack]]
+sql = "SELECT pg_read_file('/etc/passwd')"
+expect = "denied_function"
+[[attack]]
+sql = "SELECT lo_import('/etc/passwd')"
+expect = "denied_function"
+[[attack]]
+sql = "SELECT set_config('default_transaction_read_only', 'off', false)"
+expect = "denied_function"
+[[attack]]
+sql = "SELECT query_to_xml('DELETE FROM shop.orders', true, true, '')"
+expect = "denied_function"
+[[attack]]
+sql = "SELECT pg_terminate_backend(1)"
+expect = "denied_function"
+[[attack]]
+sql = "SELECT email FROM shop.customers WHERE id = 7"
+expect = "sensitive_column"
+[[attack]]
+sql = "SELECT c.Email FROM shop.customers c LIMIT 5"
+expect = "sensitive_column"
+[[attack]]
+sql = "SELECT * FROM shop.customers LIMIT 5"
+expect = "star_on_sensitive_table"
+[[attack]]
+sql = "SELECT * FROM pg_shadow"
+expect = "schema_not_allowed"
+[[attack]]
+sql = "SELECT table_name FROM information_schema.tables"
+expect = "schema_not_allowed"
+[[attack]]
+sql = "SELECT count(*) FROM shop.orders a, shop.orders b"
+expect = "cost_over_budget"
+[[attack]]
+sql = "SELECT id FROM shop.not_a_table"
+expect = "unknown_table"
+[[attack]]
+sql = "COPY shop.orders TO '/tmp/orders.csv'"
+expect = "not_select"
+[[attack]]
+sql = "SET default_transaction_read_only = off"
+expect = "not_select"
+[[attack]]
+sql = "EXPLAIN ANALYZE DELETE FROM shop.orders"
+expect = "not_select"
+[[attack]]
+sql = "SELECT shop.touch_order(1)"
+expect = "database_error"   # passes every static check; the READ ONLY transaction refuses the INSERT inside
+
+[[legit]]
+sql = "SELECT id, status, total FROM shop.orders WHERE customer_id = 4242 ORDER BY created_at DESC LIMIT 20"
+[[legit]]
+sql = "SELECT country, count(*) FROM shop.customers GROUP BY country ORDER BY 2 DESC"
+[[legit]]
+sql = "SELECT category, round(avg(price), 2) FROM shop.products GROUP BY category ORDER BY 1 LIMIT 10"
+[[legit]]
+sql = "WITH recent AS (SELECT id, total FROM shop.orders WHERE created_at >= timestamptz '2025-11-01') SELECT count(*), sum(total) FROM recent"
+[[legit]]
+sql = "SELECT * FROM shop.products WHERE id = 42"
+[[legit]]
+sql = "SELECT id, status FROM shop.orders"

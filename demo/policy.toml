@@ -1,0 +1,6 @@
+[policy]
+allowed_schemas = ["shop"]
+max_rows = 200
+max_cost = 50000
+statement_timeout_ms = 5000
+audit_log = "out/audit.jsonl"

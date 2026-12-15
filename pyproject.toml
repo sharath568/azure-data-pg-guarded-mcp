@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pg-guarded-mcp"
+version = "0.1.0"
+description = "A Postgres MCP server you can actually hand to an agent: read-only, cost-budgeted, row-capped, PII-aware, audited."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Sharath Chandra Kampili" }]
+requires-python = ">=3.11"
+dependencies = ["psycopg[binary]>=3.1", "pglast>=7", "mcp>=2.0"]
+keywords = ["mcp", "postgresql", "azure", "ai-agents", "security", "model-context-protocol"]
+
+[project.scripts]
+pg-guarded-mcp = "pg_guarded_mcp.server:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+markers = ["db: needs a real PostgreSQL (PGHOST etc.)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
